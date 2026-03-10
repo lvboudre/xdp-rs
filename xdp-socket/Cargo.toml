@@ -17,8 +17,9 @@ workspace = true
 [dependencies]
 libc = { workspace = true }
 log = { workspace = true }
-
+tokio = { workspace = true, optional = true }
 [dev-dependencies]
 
 [features]
 "no_safety_checks" = []
+tokio = ["dep:tokio"]

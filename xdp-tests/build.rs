@@ -3,9 +3,10 @@ use std::path::Path;
 use std::process::Command;
 
 fn main() {
+    let libbpf_include = env::var("DEP_BPF_INCLUDE")
+        .expect("DEP_BPF_INCLUDE is not set; add libbpf-sys to [build-dependencies]");
+
     let build_ebpf = |name: &str| {
-        //let out_dir = env::var("CARGO_MANIFEST_DIR").unwrap();
-        //let dest_path = Path::new(&out_dir).join("obj").join(format!("{name}.o"));
         let out_dir = env::var("OUT_DIR").unwrap();
         let dest_path = Path::new(&out_dir).join(format!("{name}.o"));
         let src_path = Path::new("src/xdp").join(format!("{name}.c"));
@@ -13,6 +14,8 @@ fn main() {
             .arg("-O2")
             .arg("-target")
             .arg("bpf")
+            .arg("-I")
+            .arg(&libbpf_include)
             .arg("-c")
             .arg(format!("src/xdp/{name}.c"))
             .arg("-o")
@@ -22,7 +25,6 @@ fn main() {
 
         assert!(status.success());
         println!("cargo:rerun-if-changed={}", src_path.to_string_lossy());
-        println!("cargo:rerun-if-changed={}", dest_path.to_string_lossy());
     };
     build_ebpf("xdp_pass");
 }
